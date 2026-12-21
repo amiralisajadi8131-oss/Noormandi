@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}سرو سیستم؛ دنیای تجهیزات دیجیتال{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block content %}
+<section class="hero-section" aria-label="پیشنهادهای ویژه">
+  <div class="hero-grid">
+    {% set hero = banners.hero[0] if banners.hero else None %}
+    <div class="hero-main">
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="dot-field hero-dots"></div>
+      <div class="hero-copy"><h1>{{ settings.hero_title }}</h1><p>{{ settings.hero_subtitle }}</p><a href="{{ hero.url if hero else '/shop?category=case' }}" class="button button-orange">فروشگاه {{ icon('arrow-left') }}</a></div>
+      <div class="hero-art"><img class="hero-pc" src="{{ url_for('static', filename=hero.image if hero else 'images/banners/pc.png') }}" alt="کیس گیمینگ سفید با نورپردازی سبز" width="430" height="420" fetchpriority="high"><img class="floating-ram ram-one" src="{{ url_for('static', filename='images/banners/ram-left.png') }}" alt="حافظه رم" width="105" height="76"><img class="floating-ram ram-two" src="{{ url_for('static', filename='images/banners/ram-right.png') }}" alt="ماژول حافظه" width="104" height="80"></div>
+      <div class="hero-pagination"><button class="active" data-hero-slide="0" aria-label="پیشنهاد سیستم گیمینگ" aria-pressed="true"></button><button data-hero-slide="1" aria-label="پیشنهاد تجهیزات جانبی" aria-pressed="false"></button><button data-hero-slide="2" aria-label="پیشنهاد تجهیزات شبکه" aria-pressed="false"></button></div>
+    </div>
+    <div class="hero-aside">
+      <a class="gaming-banner" href="{{ banners.gaming[0].url if banners.gaming else '/shop?category=gaming' }}"><div class="dot-field"></div><img src="{{ url_for('static', filename=banners.gaming[0].image if banners.gaming else 'images/products/ps5.png') }}" alt="کنسول پلی‌استیشن ۵ و دسته بازی" width="195" height="250"><div><h2>{{ banners.gaming[0].title if banners.gaming else 'دنیای گیمینگ' }}</h2><p>{{ banners.gaming[0].subtitle if banners.gaming else 'از سرو سیستم' }}</p></div></a>
+      <div class="special-countdown"><div><h2>فرصت خرید ویژه</h2><p>روز و ساعت و دقیقه</p></div><div class="countdown-boxes" data-countdown-boxes><span><b data-days>۰۳</b><small>روز</small></span><span><b data-hours>۰۲</b><small>ساعت</small></span><span><b data-minutes>۳۴</b><small>دقیقه</small></span><span><b data-seconds>۴۶</b><small>ثانیه</small></span></div></div>
+    </div>
+  </div>
+</section>
+<section class="categories-section reveal" aria-labelledby="categories-title">
+  <div class="categories-heading"><span>دسترسی سریع به همه</span><h2 id="categories-title">دسته‌بندی‌ها</h2></div>
+  <div class="category-rail" id="category-rail">{% for category in categories %}<a class="category-tile {% if category.slug == 'case' %}selected{% endif %}" href="/shop?category={{ category.slug }}"><span>{{ icon(category.icon) }}</span><strong>{{ category.name }}</strong></a>{% endfor %}</div>
+  <button class="rail-arrow rail-next" data-rail="1" aria-label="دسته‌های بعدی">{{ icon('chevron-left') }}</button><button class="rail-arrow rail-prev" data-rail="-1" aria-label="دسته‌های قبلی">{{ icon('chevron-right') }}</button>
+</section>
+<section class="deals-section reveal" aria-labelledby="deals-title">
+  <div class="deals-background"></div><div class="deal-tag-art" aria-hidden="true">{{ icon('ticket-percent') }}<span>٪</span></div>
+  <div class="deals-heading"><div><h2 id="deals-title">محصولات</h2><p>تخفیف‌دار</p></div><a class="outline-button" href="/shop?sale=1">مشاهده همه {{ icon('arrow-left') }}</a></div>
+  <div class="deals-grid">{% for product in deals %}{{ product_card(product,'deal') }}{% else %}<p class="empty-message">پیشنهادهای تازه به‌زودی اینجا قرار می‌گیرند.</p>{% endfor %}</div>
+</section>
+<section class="promo-grid" aria-label="پیشنهادهای تجهیزات">
+  {% for banner in banners.promo[:3] %}<a class="promo-card promo-{{ loop.index }} reveal" href="{{ banner.url }}"><div class="dot-field"></div><img src="{{ url_for('static', filename=banner.image) }}" alt="{{ banner.title }}" loading="lazy" width="300" height="230"><div class="promo-copy"><h2>{{ banner.title }}</h2><p>{{ banner.subtitle }}</p></div><span class="circle-arrow">{{ icon('arrow-left') }}</span></a>{% endfor %}
+</section>
+<section class="latest-section reveal" aria-labelledby="latest-title">
+  <div class="latest-header"><div class="section-heading-text"><h2 id="latest-title">جدیدترین</h2><p>محصولات</p></div><div class="filter-pills" aria-label="فیلتر جدیدترین محصولات"><button class="active" data-filter="" aria-pressed="true">همه</button><button data-filter="gaming" aria-pressed="false">گیمینگ</button><button data-filter="accessories" aria-pressed="false">لوازم جانبی</button><button data-filter="monitor" aria-pressed="false">لپ‌تاپ</button></div><a class="outline-button" href="/shop">مشاهده همه {{ icon('arrow-left') }}</a></div>
+  <div class="latest-grid" id="latest-grid">{% for product in latest %}{{ product_card(product,'latest') }}{% endfor %}</div>
+  <div class="carousel-dots" aria-label="صفحه‌های محصولات"><button class="active" data-latest-page="1" aria-label="صفحه اول" aria-pressed="true"></button><button data-latest-page="2" aria-label="صفحه دوم" aria-pressed="false"></button><button data-latest-page="3" aria-label="صفحه سوم" aria-pressed="false"></button></div>
+</section>
+<section class="network-section" aria-labelledby="network-title">
+  {{ section_title('محصولات','شبکه و تجهیزات شبکه','/shop?category=network') }}
+  <div class="network-grid">
+    {% set network_banner = banners.network[0] if banners.network else None %}
+    <a href="{{ network_banner.url if network_banner else '/shop?category=network' }}" class="network-promo reveal"><span class="network-logo">{{ logo() }}</span><div class="dot-field"></div><h2>شبکه<br>و تجهیزات شبکه</h2><img src="{{ url_for('static', filename=network_banner.image if network_banner else 'images/banners/network.png') }}" alt="روتر، سوییچ، اکسس پوینت و کابل شبکه" width="310" height="290" loading="lazy"><span class="network-shop-label">مشاهده محصولات {{ icon('arrow-left') }}</span></a>
+    {% for product in network %}{{ product_card(product,'standard',true) }}{% endfor %}
+  </div>
+</section>
+<section class="audio-grid" aria-label="تجهیزات صوتی">{% for banner in banners.audio[:2] %}<a class="audio-card audio-{{ loop.index }} reveal" href="{{ banner.url }}"><div class="dot-field"></div><img src="{{ url_for('static', filename=banner.image) }}" alt="{{ banner.title }}" width="185" height="235" loading="lazy"><div><h2>{{ banner.title }}</h2><p>{{ banner.subtitle }}</p></div><span class="circle-arrow">{{ icon('arrow-up-left') }}</span></a>{% endfor %}</section>
+<section class="hardware-section" aria-labelledby="hardware-title">{{ section_title('محصولات','کامپیوتر و سخت‌افزار','/shop?category=hardware') }}<div class="hardware-grid">{% for product in hardware %}{{ product_card(product,'standard',true) }}{% endfor %}</div></section>
+<section class="service-strip reveal" aria-label="خدمات فروشگاه">{% for ic, title, subtitle in [('credit-card','پرداخت آسان','امن و آسان'),('shield-check','ضمانت کالا','اصالت کالا'),('rotate-ccw','۷ روز ضمانت','بازگشت کالا'),('headset','پشتیبانی','۲۴ ساعته')] %}<a href="/pages/{{ 'shipping' if loop.index == 1 else 'returns' if loop.index in [2,3] else 'faq' }}"><span>{{ icon(ic) }}</span><div><strong>{{ title }}</strong><small>{{ subtitle }}</small></div></a>{% endfor %}</section>
+<section class="journal-section reveal"><div class="section-heading"><div class="section-heading-text"><h2>از مجلهٔ سرو</h2><p>پیش از خرید، آگاهانه انتخاب کنید</p></div><a class="outline-button" href="/blog">همه مقاله‌ها {{ icon('arrow-left') }}</a></div><div class="journal-grid">{% for post in posts %}<a class="journal-card" href="/blog/{{ post.slug }}"><div><img src="{{ url_for('static', filename=post.cover) }}" alt="{{ post.title }}" loading="lazy" width="240" height="170"></div><span>{{ post.created_at.strftime('%Y.%m.%d') }}</span><h3>{{ post.title }}</h3><p>{{ post.excerpt }}</p><span class="text-link">ادامه مطلب {{ icon('arrow-left') }}</span></a>{% endfor %}</div></section>
+<script type="application/json" id="store-config">{{ {'saleEnds':settings.sale_ends_at,'freeShipping':settings.free_shipping_threshold|int,'shippingCost':settings.shipping_cost|int,'hero': {'title':settings.hero_title,'subtitle':settings.hero_subtitle,'image': url_for('static', filename=banners.hero[0].image if banners.hero else 'images/banners/pc.png'),'url':banners.hero[0].url if banners.hero else '/shop?category=case'}}|tojson }}</script>
+{% endblock %}

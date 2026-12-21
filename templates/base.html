@@ -1,0 +1,82 @@
+{% from 'partials/macros.html' import icon, logo, section_title, product_card with context %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#023a2d"><meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="{% block meta_description %}{{ settings.tagline }}؛ فروشگاه تجهیزات کامپیوتر، گیمینگ، صوتی و شبکه با مشاوره تخصصی.{% endblock %}">
+  <title>{% block title %}فروشگاه تجهیزات دیجیتال{% endblock %} | {{ settings.store_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/brand/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/Vazirmatn[wght].woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/store.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% include 'partials/icons.svg' %}
+<a href="#main" class="skip-link">رفتن به محتوای اصلی</a>
+{% if demo %}<div class="demo-ribbon"><span>نسخهٔ نمایشی · پرداخت واقعی انجام نمی‌شود</span><a href="/admin">پنل مدیریت {{ icon('arrow-up-left') }}</a></div>{% endif %}
+<header class="site-header container">
+  <div class="header-main">
+    <a class="logo-link" href="/" aria-label="{{ settings.store_name }}، صفحه اصلی">{{ logo() }}</a>
+    <form class="search-form" action="/shop" role="search">
+      <label class="sr-only" for="site-search">جست‌وجوی محصولات</label>
+      <input id="site-search" name="q" type="search" placeholder="جست‌وجوی محصولات، برند و دسته‌بندی…" value="{{ request.args.get('q','') }}" autocomplete="off" maxlength="120" aria-controls="search-results" aria-expanded="false">
+      <button type="submit" aria-label="جست‌وجو">{{ icon('search') }}</button>
+      <div id="search-results" class="search-results" hidden></div>
+    </form>
+    <div class="header-actions">
+      <a class="account-button" href="{{ '/account' if current_user else '/login' }}" aria-label="{{ 'حساب کاربری' if current_user else 'ورود و ثبت‌نام' }}">{{ icon('user-round') }}</a>
+      <a class="header-wishlist" href="/wishlist" aria-label="علاقه‌مندی‌ها">{{ icon('heart') }}<span data-wish-count hidden>۰</span></a>
+      <button class="header-cart" type="button" data-open-cart aria-label="باز کردن سبد خرید">
+        <span class="cart-circle">{{ icon('shopping-basket') }}<span class="cart-count" data-cart-count>۰</span></span>
+        <span class="cart-label">سبد خرید<strong data-cart-total>۰ تومان</strong></span>
+      </button>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <div class="category-menu-wrap">
+      <button class="category-menu-button" aria-expanded="false" aria-controls="category-menu">{{ icon('menu') }} دسته‌بندی محصولات</button>
+      <div class="category-dropdown" id="category-menu" hidden>
+        {% for category in nav_categories %}<a href="/shop?category={{ category.slug }}">{{ icon(category.icon) }}<span>{{ category.name }}</span>{{ icon('chevron-left') }}</a>{% endfor %}
+      </div>
+    </div>
+    <nav class="desktop-nav" aria-label="ناوبری اصلی"><a href="/shop">فروشگاه</a><a href="/faq">سؤالات متداول</a><a href="/about">درباره ما</a><a href="/contact">تماس با ما</a><a href="/blog">بلاگ</a></nav>
+    <div class="nav-support"><span class="support-icon">{{ icon('headset') }}</span><div><span>پشتیبانی</span><a href="tel:{{ settings.support_phone }}" dir="ltr">{{ settings.support_phone }}</a></div><i></i><span class="support-icon">{{ icon('phone') }}</span><div><span>تماس با ما</span><a href="tel:{{ settings.phone }}" dir="ltr">{{ settings.phone }}</a></div></div>
+    <button class="mobile-menu-toggle" aria-label="باز کردن فهرست" aria-expanded="false" aria-controls="mobile-nav">{{ icon('menu') }}</button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="ناوبری موبایل" hidden><a href="/">صفحه اصلی</a><a href="/shop">فروشگاه</a><a href="/wishlist">علاقه‌مندی‌ها</a><a href="/track">پیگیری سفارش</a><a href="/blog">بلاگ</a><a href="/about">درباره ما</a><a href="/contact">تماس با ما</a><a href="/faq">سؤالات متداول</a><a href="/account">حساب کاربری</a></nav>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack container">{% for category, message in messages %}<div class="flash {{ category }}" role="status">{{ icon('circle-check' if category == 'success' else 'circle-alert') }}{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<main id="main" class="{% block main_class %}container{% endblock %}">{% block content %}{% endblock %}</main>
+<footer class="site-footer container">
+  <div class="social-tab"><span>با ما همراه باشید!</span><div>
+    {% for key, name in [('instagram','instagram'),('telegram','send'),('whatsapp','message-square')] %}{% if settings[key] %}<a href="{{ settings[key] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ key }}">{{ icon(name) }}</a>{% else %}<button type="button" data-social="{{ key }}" aria-label="اطلاعات {{ key }}">{{ icon(name) }}</button>{% endif %}{% endfor %}
+  </div></div>
+  <div class="footer-top">
+    <div class="footer-column"><h3>دسترسی سریع</h3><a href="/">صفحه اصلی</a><a href="/shop">فروشگاه</a><a href="/blog">بلاگ</a><a href="/faq">پرسش‌های متداول</a></div>
+    <div class="footer-column"><h3>محبوب‌ترین دسته‌بندی‌ها</h3>{% for category in nav_categories %}{% if category.slug in ['monitor','gaming','case','hardware'] %}<a href="/shop?category={{ category.slug }}">{{ category.name }}</a>{% endif %}{% endfor %}</div>
+    <div class="footer-column"><h3>خدمات و پشتیبانی</h3><a href="/contact">تماس با ما</a><a href="/about">درباره ما</a><a href="/track">پیگیری سفارش</a><a href="/pages/terms">قوانین و مقررات</a></div>
+    <div class="footer-column"><h3>راهنمای مشتریان</h3><a href="/checkout">نحوه ثبت سفارش</a><a href="/pages/shipping">روش‌های پرداخت</a><a href="/pages/returns">شرایط بازگشت کالا</a><a href="/pages/faq">پرسش‌های متداول</a></div>
+    <div class="trust-seals" aria-label="محل نمادهای اعتماد"><button data-trust>{{ icon('shield-check') }}<span>نماد اعتماد</span><small>در انتظار مجوز</small></button><button data-trust>{{ icon('badge-check') if false else icon('award') }}<span>ساماندهی</span><small>در انتظار مجوز</small></button></div>
+  </div>
+  <div class="footer-about">
+    <a href="/" aria-label="صفحه اصلی">{{ logo(true) }}</a>
+    <p>{{ settings.footer_about }}</p>
+    <div class="footer-contact"><span>{{ icon('map-pin') }}{{ settings.address }}</span><a href="tel:{{ settings.phone }}" dir="ltr">{{ icon('phone') }}{{ settings.phone }}</a><a href="mailto:{{ settings.email }}" dir="ltr">{{ icon('mail') }}{{ settings.email }}</a></div>
+  </div>
+  <div class="footer-bottom"><span>© ۱۴۰۵ {{ settings.store_name }} · تمامی حقوق محفوظ است.</span><a href="/pages/privacy">حریم خصوصی</a><span>ساخته‌شده برای یک انتخاب بهتر</span></div>
+</footer>
+<dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+  <div class="drawer-header"><h2 id="cart-title">{{ icon('shopping-basket') }}سبد خرید <span data-cart-count>۰</span></h2><button class="icon-button" data-close-dialog aria-label="بستن سبد">{{ icon('x') }}</button></div>
+  <div class="shipping-progress"><span id="shipping-message">{{ settings.announcement }}</span><div><i id="shipping-meter"></i></div></div>
+  <div id="cart-items" class="cart-items"></div>
+  <div class="drawer-footer"><div class="subtotal-line"><span>جمع کالاها</span><strong data-cart-total>۰ تومان</strong></div><p>هزینه ارسال و تخفیف در مرحلهٔ تسویه محاسبه می‌شود.</p><a href="/checkout" class="button button-orange">ادامه و ثبت سفارش {{ icon('arrow-left') }}</a><a href="/cart" class="text-link">مشاهدهٔ سبد خرید</a></div>
+</dialog>
+<dialog id="quick-dialog" class="quick-dialog" aria-labelledby="quick-title"><button class="icon-button modal-close" data-close-dialog aria-label="بستن">{{ icon('x') }}</button><div id="quick-content"></div></dialog>
+<dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title"><button class="icon-button modal-close" data-close-dialog aria-label="بستن">{{ icon('x') }}</button><span class="info-dialog-icon">{{ icon('shield-check') }}</span><h2 id="info-title"></h2><p id="info-body"></p><button class="button button-green" data-close-dialog>متوجه شدم</button></dialog>
+<div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+<template id="product-card-template"><article class="product-card latest"><button class="wish-button" data-wish aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false">{{ icon('heart') }}</button><a class="product-image" data-link><img data-image alt="" width="280" height="230" loading="lazy"><span class="quick-view-label">مشاهده و خرید {{ icon('arrow-up-left') }}</span></a><div class="product-info"><h3><a data-link data-name></a></h3><div class="latest-price"><strong data-price></strong><span>تومان</span><button class="add-button" data-add aria-label="افزودن به سبد">{{ icon('plus') }}</button></div></div></article></template>
+</body>
+</html>

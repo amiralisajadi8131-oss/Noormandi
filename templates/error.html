@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}خطای {{ code }}{% endblock %}{% block content %}<div class="error-page"><div class="error-code">{{ fa(code) }}</div><h1>{{ 'صفحه پیدا نشد' if code==404 else 'درخواست انجام نشد' }}</h1><p>{{ message }}</p><a href="/" class="button button-green">بازگشت به صفحه اصلی {{ icon('house') }}</a></div>{% endblock %}

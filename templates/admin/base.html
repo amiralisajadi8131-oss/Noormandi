@@ -1,0 +1,18 @@
+{% from 'partials/macros.html' import icon, logo with context %}
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="theme-color" content="#023a2d"><meta name="robots" content="noindex,nofollow"><title>{% block title %}پنل مدیریت{% endblock %} | سرو سیستم</title><link rel="icon" href="/static/images/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/css/style.css"><link rel="stylesheet" href="/static/css/admin.css"><script src="/static/js/admin.js" defer></script></head><body class="admin-body">
+{% include 'partials/icons.svg' %}<a href="#admin-main" class="skip-link">رفتن به محتوا</a>
+<button class="admin-mobile-toggle icon-button" aria-label="باز کردن منوی مدیریت" aria-expanded="false" aria-controls="admin-sidebar">{{ icon('menu') }}</button>
+<aside class="admin-sidebar" id="admin-sidebar"><a class="admin-brand" href="/admin">{{ logo() }}<span>پنل مدیریت فروشگاه</span></a><div class="admin-nav-label">مدیریت فروشگاه</div><nav aria-label="منوی مدیریت">{% for key,label,ic,path in [
+('dashboard','نمای کلی','layout-dashboard','/admin'),
+('products','محصولات','package','/admin/products'),
+('categories','دسته‌بندی‌ها','grid-2x2','/admin/categories'),
+('orders','سفارش‌ها','shopping-bag','/admin/orders'),
+('users','کاربران','users','/admin/users'),
+('coupons','کدهای تخفیف','ticket-percent','/admin/coupons'),
+('banners','بنرها و چیدمان','image','/admin/banners'),
+('posts','مقاله‌ها','file-text','/admin/posts'),
+('messages','پیام‌های مشتریان','message-square','/admin/messages'),
+('subscribers','خبرنامه','mail','/admin/subscribers'),
+('settings','تنظیمات فروشگاه','settings','/admin/settings'),
+('audit','گزارش فعالیت','shield-check','/admin/audit')] %}<a href="{{ path }}" class="{% if active==key %}active{% endif %}" {% if active==key %}aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span>{% if active==key %}{{ icon('chevron-left') }}{% endif %}</a>{% endfor %}</nav><div class="admin-sidebar-bottom"><a href="/" target="_blank" rel="noopener">{{ icon('external-link') }}مشاهدهٔ فروشگاه</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ icon('log-out') }}خروج از حساب</button></form></div></aside>
+<div class="admin-shell"><header class="admin-topbar"><div><span class="admin-breadcrumb">سرو سیستم / پنل مدیریت</span><strong>{% block page_label %}نمای کلی{% endblock %}</strong></div><div class="admin-user"><span>{{ current_user.name if current_user else 'مدیر فروشگاه' }}</span><span class="admin-avatar">{{ icon('user-round') }}</span></div></header><main id="admin-main" class="admin-main">{% if demo %}<div class="admin-demo-note">{{ icon('info') }}حالت نمایشی فعال است. اطلاعات محصولات و تماس‌ها نمونه‌اند؛ پیش از استقرار واقعی آن‌ها را جایگزین کنید.</div>{% endif %}{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}" role="status">{{ icon('circle-check' if category=='success' else 'circle-alert') }}{{ message }}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main><footer class="admin-footer">سرو سیستم · مدیریت یکپارچهٔ فروشگاه<span>Python / Flask / {{ 'MySQL' if config.SQLALCHEMY_DATABASE_URI.startswith('mysql') else 'SQLite — نسخهٔ نمایشی' }}</span></footer></div><div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>{% block scripts %}<script src="/static/js/print.js" defer></script>{% endblock %}</body></html>

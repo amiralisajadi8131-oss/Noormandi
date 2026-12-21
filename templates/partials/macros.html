@@ -1,0 +1,58 @@
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-{{ {'gamepad':'gamepad-2','pc':'monitor','plug':'plug-zap','devices':'cable','drive':'hard-drive','gpu':'circuit-board'}.get(name,name) }}"></use></svg>
+{%- endmacro %}
+
+{% macro logo(footer=false) -%}
+<span class="brand {% if footer %}brand-footer{% endif %}">
+  <svg class="brand-tree" viewBox="0 0 64 78" fill="none" aria-hidden="true">
+    <path d="M31.8 3 29 12l-9 8 8-2-10 12 10-3-15 15 15-5-16 15 17-7-12 15 13-7" stroke="#174c3b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m33 5 4 9 9 7-9-2 11 12-10-3 14 14-14-5 12 14-13-6 9 14-12-7" stroke="#398d6b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 6v64m-2-14-8 13m12-13 8 13m-10-8-4 14m6-14 3 13" stroke="#31775a" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M28 20 32 9m-8 25 8-13m-11 26 11-14m7-11 5 7m-6 8 8 10m-8 2 8 9" stroke="#83b59a" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+  <span class="brand-name">سرو<span>سیستم</span></span>
+</span>
+{%- endmacro %}
+
+{% macro section_title(title, subtitle='', link='', light=false) -%}
+<div class="section-heading {% if light %}heading-light{% endif %}">
+  <div class="section-heading-text"><h2>{{ title }}</h2>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>
+  {% if link %}<a class="outline-button" href="{{ link }}">مشاهده همه {{ icon('arrow-left') }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro product_card(product, style='standard', inventory=false) -%}
+<article class="product-card {{ style }} reveal" data-product-id="{{ product.id }}">
+  <button class="wish-button" type="button" data-wish="{{ product.id }}" aria-label="افزودن {{ product.name }} به علاقه‌مندی‌ها" aria-pressed="false">{{ icon('heart') }}</button>
+  <a class="product-image" href="/product/{{ product.slug }}" aria-label="مشاهده {{ product.name }}">
+    <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" loading="lazy" width="280" height="230">
+    {% if style == 'latest' %}<span class="quick-view-label">مشاهده و خرید {{ icon('arrow-up-left') }}</span>{% endif %}
+  </a>
+  <div class="product-info">
+    {% if style == 'deal' %}
+    <div class="deal-body">
+      <div class="deal-copy"><h3><a href="/product/{{ product.slug }}">{{ product.name }}</a></h3>
+        <div class="price-row"><button class="add-button" data-add="{{ product.id }}" aria-label="افزودن {{ product.name }} به سبد" {% if not product.stock %}disabled{% endif %}>{{ icon('shopping-basket') }}</button>
+          <div class="prices"><div class="old-price">{% if product.compare_at_price %}<del>{{ money(product.compare_at_price) }}</del><span class="discount-badge">٪{{ fa(product.discount) }}</span>{% endif %}</div><div class="current-price"><strong>{{ money(product.price) }}</strong><span>تومان</span></div></div>
+        </div>
+      </div>
+      <a class="deal-image" href="/product/{{ product.slug }}"><img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" loading="lazy" width="110" height="100"></a>
+    </div>
+    <div class="deal-timer"><span>فروش ویژه</span><span class="small-countdown" data-countdown>۰۰ : ۰۰ : ۰۰</span></div>
+    {% else %}
+    <h3><a href="/product/{{ product.slug }}">{{ product.name }}</a></h3>
+    {% if style == 'latest' %}<div class="latest-price"><strong>{{ money(product.price) }}</strong><span>تومان</span><button class="add-button" data-add="{{ product.id }}" aria-label="افزودن به سبد" {% if not product.stock %}disabled{% endif %}>{{ icon('plus') }}</button></div>
+    {% else %}
+      {% if inventory %}<div class="inventory"><div class="inventory-labels"><span>فروخته شده: {{ fa([product.initial_stock-product.stock,0]|max) }}</span><span>موجودی: {{ fa(product.stock) }}</span></div><div class="stock-track"><span style="--stock-width:{{ product.stock_percent }}%"></span></div></div>{% endif %}
+      <div class="price-row"><button class="add-button" data-add="{{ product.id }}" aria-label="افزودن {{ product.name }} به سبد" {% if not product.stock %}disabled{% endif %}>{{ icon('shopping-basket') }}</button><div class="prices"><div class="old-price">{% if product.compare_at_price > product.price %}<del>{{ money(product.compare_at_price) }}</del><span class="discount-badge">٪{{ fa(product.discount) }}</span>{% endif %}</div><div class="current-price"><strong>{{ money(product.price) }}</strong><span>تومان</span></div></div></div>
+    {% endif %}
+    {% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro pagination(pagination, endpoint) -%}
+{% if pagination.pages > 1 %}<nav class="pagination" aria-label="صفحه‌بندی">
+  {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}{% if page %}<a href="{{ page_url(pagination.page, page) }}" {% if page == pagination.page %}class="active" aria-current="page"{% endif %}>{{ fa(page) }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}
+</nav>{% endif %}
+{%- endmacro %}
